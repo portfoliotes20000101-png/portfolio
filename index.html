@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>業務自動化ポートフォリオ</title>
+<meta name="description" content="予約対応・連絡・集計・給与計算などの手間を減らす業務自動化(LINE・スプレッドシート・Make・GAS)の制作事例と、字幕編集の制作例。どの業務が楽になるかを事例ごとに紹介。">
+<script>document.documentElement.className += " js";</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --soft: #F5F6F9;
+  --ink: #1D2433;
+  --ink-muted: #5F6676;
+  --accent: #1C2A4A;
+  --accent-soft: #E8ECF5;
+  --gold: #C98A1B;
+  --gold-soft: #FBF3E1;
+  --border: #E3E6EE;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Zen Maru Gothic", "Noto Sans JP", "Hiragino Sans", sans-serif;
+  line-height: 1.8; font-size: 15.5px;
+}
+a { color: var(--accent); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+/* ヘッダー */
+.hero { padding: 64px 0 40px; border-bottom: 1px solid var(--border); }
+.eyebrow { font-size: 12px; letter-spacing: .14em; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--accent); }
+h1 { font-family: "Shippori Mincho", serif; font-weight: 600; font-size: clamp(26px, 4.4vw, 40px); line-height: 1.45; margin: 0 0 18px; }
+.lead { color: var(--ink-muted); max-width: 720px; margin: 0 0 22px; }
+.jump { display: flex; flex-wrap: wrap; gap: 10px; }
+.jump a { text-decoration: none; font-size: 13.5px; font-weight: 700; padding: 7px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.jump a:hover, .jump a.active { background: var(--accent); color: #fff; }
+
+/* 項目ごとにページを切り替える(JSが動かない環境では、すべて表示) */
+.js section.tab-panel:not(.active) { display: none; }
+
+/* セクション */
+section { padding: 48px 0 8px; }
+h2 { font-family: "Shippori Mincho", serif; font-weight: 600; font-size: clamp(21px, 3vw, 26px); margin: 0 0 6px; }
+.sec-note { color: var(--ink-muted); font-size: 14px; margin: 0 0 22px; }
+
+/* カード */
+.grid { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.card { border: 1px solid var(--border); border-radius: 14px; padding: 22px 22px 20px; background: var(--surface); display: flex; flex-direction: column; gap: 10px; }
+.card.featured { grid-column: 1 / -1; border-color: var(--accent); box-shadow: 0 6px 22px rgba(28,42,74,.08); }
+.card .rank { font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: .08em; }
+.card h3 { font-family: "Shippori Mincho", serif; font-size: 19px; line-height: 1.5; margin: 0; }
+.problem { margin: 0; font-size: 14px; color: var(--ink-muted); }
+.lbl { display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em; margin: 0 0 2px; color: var(--ink-muted); }
+.benefit { background: var(--gold-soft); border-left: 4px solid var(--gold); border-radius: 8px; padding: 10px 14px 10px; }
+.benefit .lbl { color: #7A5410; }
+.benefit ul { margin: 0; padding-left: 1.2em; font-size: 14.5px; font-weight: 500; }
+.benefit li { margin: 3px 0; }
+.profile { max-width: 720px; }
+.p-name { font-size: 24px !important; display: flex; align-items: center; gap: 14px; }
+.p-text { margin: 0; }
+.avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); flex: none; }
+.callout { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; }
+.callout .lbl { color: var(--accent); }
+.callout ul { margin: 0; padding-left: 1.2em; font-size: 14.5px; font-weight: 700; color: var(--accent); }
+.callout li { margin: 3px 0; }
+.what-wrap .lbl { margin-top: 2px; }
+
+/* 改善できる業務の一覧 */
+.tasks { display: grid; gap: 12px; }
+.task { display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 14px; align-items: center; border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; background: var(--surface); }
+.task .t-before { font-weight: 700; }
+.task .t-before small { display: block; font-weight: 400; color: var(--ink-muted); font-size: 13px; }
+.task .t-after { font-size: 14.5px; }
+.task .t-after::before { content: "→ "; color: var(--gold); font-weight: 700; }
+.task a { font-size: 13px; font-weight: 700; text-decoration: none; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); white-space: nowrap; }
+.task a:hover { background: var(--accent); color: #fff; }
+.what { margin: 0; padding-left: 1.2em; font-size: 14.5px; }
+.what li { margin: 2px 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.tools li { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--soft); color: var(--ink-muted); }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 6px; background: var(--gold-soft); color: #7A5410; }
+.limit { margin: 0; font-size: 12.5px; color: var(--ink-muted); }
+.effect { margin: 0; font-size: 13.5px; background: var(--soft); border-radius: 8px; padding: 8px 12px; }
+.actions { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn { display: inline-block; text-decoration: none; font-weight: 700; font-size: 14px; padding: 9px 18px; border-radius: 999px; background: var(--accent); color: #fff; }
+.btn:hover { opacity: .88; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.pending { font-size: 13px; color: var(--ink-muted); border: 1px dashed var(--border); border-radius: 999px; padding: 7px 14px; }
+.compact { grid-column: 1 / -1; border: 1px dashed var(--border); border-radius: 12px; padding: 12px 18px; font-size: 14px; color: var(--ink-muted); }
+
+/* 事例 */
+.case { background: var(--soft); border-radius: 14px; padding: 26px 24px; }
+.case h3 { font-family: "Shippori Mincho", serif; margin: 0 0 10px; font-size: 20px; }
+.case ol { margin: 8px 0 0; padding-left: 1.3em; }
+.case li { margin: 4px 0; }
+
+/* 動画編集(字幕編集) */
+.vtabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.vtabs button { font: inherit; font-weight: 700; font-size: 14px; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+.vtabs button[aria-selected="true"] { background: var(--accent); color: #fff; }
+.vtabs button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.video iframe { width: 100%; border: 0; border-radius: 10px; background: #000; display: block; aspect-ratio: 16/9; }
+.meta { color: var(--ink-muted); font-size: 14px; margin: 12px 0 0; }
+.note { background: var(--soft); border-radius: 8px; padding: 10px 14px; color: var(--ink); font-size: 13.5px; }
+.sub-h { font-family: "Shippori Mincho", serif; font-weight: 600; font-size: 19px; margin: 34px 0 12px; }
+ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 12px; }
+ol.steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px 14px 56px; position: relative; }
+ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; text-align: center; font-weight: 700; line-height: 28px; }
+ol.steps b { display: block; }
+ol.steps span { color: var(--ink-muted); font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { width: 9em; color: var(--ink-muted); font-weight: 700; }
+.arrow { color: var(--ink-muted); }
+
+footer { padding: 48px 0 64px; margin-top: 32px; border-top: 1px solid var(--border); color: var(--ink-muted); font-size: 13.5px; }
+footer p { margin: 4px 0; }
+
+@media (max-width: 720px) {
+  .grid { grid-template-columns: 1fr; }
+  .hero { padding-top: 44px; }
+  .card { padding: 18px 16px; }
+  .task { grid-template-columns: 1fr; gap: 6px; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">WORKS / 業務自動化</div>
+    <h1>予約対応・連絡・集計の手間を減らし、<br>本来の仕事に時間を使える状態をつくります</h1>
+    <p class="lead">「電話に出られず予約を逃す」「毎月の集計や給与計算に時間を取られる」「連絡漏れが心配」。そんな日々の業務の負担を、業種を問わず、LINE・スプレッドシート・Makeなどで自動化して軽くします。<br>それぞれの作品に、<b>どんな業務が、どう楽になるか</b>を書いています。まずは「自己紹介」ページ下部の「こんな業務を改善できます」からご覧ください。作って終わりにせず、止まったときに原因を調べて直した記録も載せています。</p>
+    <p class="lead" style="font-size:13.5px">※ 業務自動化の作品は、すべてダミーデータで作った見本です。操作の流れは、動画で見られます。字幕編集(動画編集)の制作例も載せています。</p>
+    <nav class="jump" aria-label="ページ内の移動">
+      <a href="#profile">自己紹介</a>
+      <a href="#pickup">ピックアップ</a>
+      <a href="#sec-a">受付・予約の自動化</a>
+      <a href="#sec-b">集計・経理の自動化</a>
+      <a href="#sec-c">社内ツール・業務改善</a>
+      <a href="#case">トラブルシューティング事例</a>
+      <a href="#sec-d">動画編集(字幕編集)</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="profile" class="tab-panel">
+    <h2>自己紹介</h2>
+    <div class="card profile">
+      <div>
+        <h3 class="p-name"><img class="avatar" src="icon.jpg" alt="" width="72" height="72">Ota</h3>
+        <p class="p-text">東京都在住、1児の母です。</p>
+        <p class="p-text">新卒で舞台制作を経験し、その後人材業界、IT業界で働いておりました。<br>この業務は効率化できるのか?などご相談からでも構いません。<br>お気軽にお問い合わせください。</p>
+        <span class="lbl" style="margin-top:14px">▼使用ツール</span>
+        <ul class="tools">
+          <li>ChatGPT</li><li>Codex</li><li>Claude</li><li>Claude Code</li><li>Gemini</li><li>Make</li><li>Dify</li><li>Manus</li><li>Perplexity</li><li>Notion</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="tasks" style="margin-top:48px">こんな業務を改善できます</h2>
+    <p class="sec-note">お困りの業務から、近い作品を探せます。右のボタンで、作品の詳細に移動します。</p>
+    <div class="tasks">
+      <div class="task"><div class="t-before">電話・LINEでの予約受付<small>美容室・クリニックなど</small></div><div class="t-after">営業時間外でもLINEから予約を受け付け、空き確認・リマインド連絡・二重予約の確認を自動化。電話対応の手間を減らします。</div><a href="#w4">美容室LINE予約 ›</a></div>
+      <div class="task"><div class="t-before">受付担当による予約の返信・空き枠の確認<small>クリニックなど</small></div><div class="t-after">LINEで「メニュー→日付→時間」と選ぶだけで予約が確定。返信のやりとりと二重予約の心配をなくします。</div><a href="#w3">クリニックLINE予約 ›</a></div>
+      <div class="task"><div class="t-before">採用の連絡・面接日程の調整<small>応募者への連絡漏れが心配</small></div><div class="t-after">応募受付・面接日程の案内・カレンダー登録・前日連絡・合否連絡を、表の操作だけで自動送信。連絡漏れを防ぎます。</div><a href="#w5">採用応募管理 ›</a></div>
+      <div class="task"><div class="t-before">毎月の請求・入金確認、督促<small>Excelでの突き合わせ</small></div><div class="t-after">CSVを取り込むだけで入金状況と遅延を自動判定。督促メールの下書きや請求書PDFまで作り、確認の手間を減らします。</div><a href="#w7">請求・入金管理 ›</a></div>
+      <div class="task"><div class="t-before">届いた請求書の確認・支払期限の管理<small>確認漏れ・支払の見落とし</small></div><div class="t-after">請求書の確認状況と支払予定を一覧・グラフで見える化。期限の近い順に並び、確認漏れと支払の見落としを防ぎます。</div><a href="#w10">請求書チェック ›</a></div>
+      <div class="task"><div class="t-before">売上・在庫の集計、問い合わせの仕分け<small>モールごとのコピペ作業</small></div><div class="t-after">ボタン1回で注文データを統合・集計し、発注が必要な商品も一覧に。更新作業が手作業の約50分から数秒になり、毎営業日に更新すると月約17時間の削減です(いずれも想定値)。</div><a href="#w1">売上集計・在庫 ›</a></div>
+      <div class="task"><div class="t-before">勤怠の集計・給与計算・明細作成<small>残業・深夜の割増計算</small></div><div class="t-after">打刻から勤務時間・給与を自動計算し、給与明細PDFまで自動作成。月末の手計算と計算ミスを減らします。</div><a href="#w2">勤怠・給与計算 ›</a></div>
+      <div class="task"><div class="t-before">問い合わせの転送・期限管理・週次報告<small>チャットや表に散らばる情報</small></div><div class="t-after">登録するだけで担当部署へ自動通知し、期限超過の見落としも防止。週次レポートの手集計がほぼゼロになる想定です。</div><a href="#w6">問い合わせ対応 ›</a></div>
+      <div class="task"><div class="t-before">営業案件の進捗管理<small>止まっている案件に気づけない</small></div><div class="t-after">案件の段階を見える化し、14日以上動きのない案件を目立たせて、対応の遅れや取りこぼしを防ぎます。</div><a href="#w8">営業パイプライン ›</a></div>
+      <div class="task"><div class="t-before">SNS投稿文づくり・投稿管理<small>ネタ出しと投稿時間の迷い</small></div><div class="t-after">ブログ記事からAIが投稿文を下書きし、確認・承認してから予約投稿。投稿づくりの時間を減らします。</div><a href="#w9">SNS運用ツール ›</a></div>
+    </div>
+  </section>
+
+  <section id="pickup" class="tab-panel">
+    <h2>ピックアップ</h2>
+    <p class="sec-note">実際に動かして確認した記録がある作品です。</p>
+    <div class="grid" id="grid-pickup"></div>
+  </section>
+
+  <section id="sec-a" class="tab-panel">
+    <h2>A. 受付・予約の自動化</h2>
+    <p class="sec-note">LINE・フォーム・カレンダーを使った、受付から連絡までの自動化。</p>
+    <div class="grid" id="grid-a"></div>
+  </section>
+
+  <section id="sec-b" class="tab-panel">
+    <h2>B. 集計・経理の自動化</h2>
+    <p class="sec-note">売上・給与・請求のように、毎月くり返す計算と集計の自動化。</p>
+    <div class="grid" id="grid-b"></div>
+  </section>
+
+  <section id="sec-c" class="tab-panel">
+    <h2>C. 社内ツール・業務改善</h2>
+    <p class="sec-note">通知・進捗管理・投稿作成など、チームの手間を減らすツール。</p>
+    <div class="grid" id="grid-c"></div>
+  </section>
+
+  <section id="case" class="tab-panel">
+    <h2>トラブルシューティング事例</h2>
+    <p class="sec-note">自動化は、止まると業務に影響します。運用中に止まっても、原因を調べて直し、同じ失敗が起きにくい形まで整えた記録です(自作品のテスト運用での事例)。</p>
+    <div class="case">
+      <h3>LINEお礼通知が、テストデータの混入で自動停止した</h3>
+      <p>来店後のお礼をLINEで送るシナリオ(30分ごとに実行)が、エラーで止まっていました。実行履歴から、実在しない送信先を持つテスト行が原因だと特定しました。</p>
+      <ol>
+        <li><strong>復旧:</strong> テスト行を直して再開し、実際にお礼のLINEが届くことを確認しました。</li>
+        <li><strong>再発:</strong> その後、別の不正な行で同じエラーが再発しました。「データを直すだけでは足りない」と分かり、設計を見直しました。</li>
+        <li><strong>対策:</strong> 失敗した行だけを除外して処理を続けるしくみと、失敗を知らせるメール通知を追加し、実際にメールが届くことを確認しました。</li>
+      </ol>
+    </div>
+    <div class="case" style="margin-top:18px;">
+      <h3>スタッフ宛の通知の失敗で、予約通知がすべて止まった</h3>
+      <p>新規予約をしても、LINEの通知が届かなくなりました。Makeの実行履歴を見ると、スタッフ宛のLINE送信が、実在しない送信先(テスト用のダミーID)で失敗していました。</p>
+      <ol>
+        <li><strong>原因:</strong> お客様宛の送信は成功していましたが、その後のスタッフ宛の失敗が3回続き、シナリオが自動停止していました。停止中は、新しい予約の通知を、お客様にも送れなくなっていました。</li>
+        <li><strong>復旧:</strong> スタッフのID(スプレッドシート)を直して再開しました。停止中に溜まっていた通知は、再開と同時に届き、実行履歴も成功になりました。</li>
+        <li><strong>対策:</strong> スタッフ宛の送信が失敗しても、お客様宛の通知は止まらず、失敗を知らせるメールが届くしくみを追加しました(設定済み。失敗を起こしてのメール受信の確認は、これからです)。</li>
+      </ol>
+    </div>
+    <div class="case" style="margin-top:18px;">
+      <h3>フォームの回答を整理したら、新しい応募を拾わなくなった</h3>
+      <p>採用応募のシナリオで、フォームから応募しても、スプレッドシートへの記録もLINE通知も起きなくなりました。Makeの実行履歴にはエラーがなく、「実行そのものが無い」状態でした。</p>
+      <ol>
+        <li><strong>原因:</strong> テストで溜まったフォームの回答行を削除したため、Makeが「処理済み」と覚えている行位置と、実際の行位置がずれていました。新しい回答が、処理済みの位置より前に入り、拾われていませんでした。</li>
+        <li><strong>復旧:</strong> トリガーの開始位置を「すべての行から」に設定し直し、次の自動実行で処理されること、LINE通知が届くことを確認しました。</li>
+        <li><strong>対策:</strong> 応募者・採用担当へのLINE送信が失敗しても、失敗を知らせるメールが届くしくみを追加しました(設定済み。失敗を起こしてのメール受信の確認は、これからです)。運用上の注意として、「回答シートの行は削除しない」を、設計書に残しました。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="sec-d" class="tab-panel">
+    <h2>D. 動画編集(字幕編集)</h2>
+    <p class="sec-note">文字起こし・校正・翻訳・字幕デザイン・焼き込みまでを、Claude Code とフリー素材だけで制作した例です。</p>
+    <div class="card featured video">
+      <div class="vtabs" role="tablist" aria-label="動画の切り替え">
+        <button role="tab" aria-selected="true"  data-yt="0ascjhrTh_E" data-desc="日本語字幕・ニュース風テロップ(濃紺の帯に白文字)">日本語字幕</button>
+        <button role="tab" aria-selected="false" data-yt="FbXKzj1UwFE" data-desc="英語字幕・ニュース風テロップ。日本語字幕を英訳し、同じタイミングで表示">English subtitles</button>
+      </div>
+      <iframe id="yt" title="字幕付き動画" src="https://www.youtube-nocookie.com/embed/0ascjhrTh_E" loading="lazy"
+              allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <p class="meta" id="vdesc">日本語字幕・ニュース風テロップ(濃紺の帯に白文字)</p>
+      <p class="meta">YouTube で見る: <a href="https://youtu.be/0ascjhrTh_E" target="_blank" rel="noopener">日本語版</a> / <a href="https://youtu.be/FbXKzj1UwFE" target="_blank" rel="noopener">English version</a></p>
+      <p class="meta note"><b>字幕が二重に見える場合:</b> YouTube の自動字幕が表示されています。動画右下の字幕ボタン(CC)を押すとオフにできます。<br><span lang="en">If you see extra captions, they are YouTube's auto-generated captions. Turn them off with the CC button at the bottom right of the player.</span></p>
+      <p class="meta">字幕スタイル: 濃紺の半透明の帯に白文字。背景が明るくても読みやすく、報道番組のテロップに近い見た目にしています。</p>
+      <p class="meta">素材: 岸田総理 フィリピン・マレーシア訪問についての会見(約1分54秒) / 1280×720</p>
+    </div>
+
+    <h3 class="sub-h">制作工程</h3>
+    <ol class="steps">
+      <li><b>素材の選定とライセンス確認</b><span>商用利用できる CC BY の公式動画を選び、出典とライセンスを記録。webm は ffmpeg で mp4(H.264/AAC)に変換。</span></li>
+      <li><b>文字起こし</b><span>faster-whisper(medium)で音声を認識し、SRT を生成。</span></li>
+      <li><b>校正</b><span>固有名詞や専門用語の認識ミスを文脈から修正し、公式発言録と照合して確認。</span></li>
+      <li><b>翻訳</b><span>校正済みの日本語を英訳。元の発言の区切りに合わせて時間割りを維持。</span></li>
+      <li><b>字幕デザインと分割</b><span>1行24文字(英語は約58文字)以内に句読点で区切り、文字数に応じて表示時間を按分。ASS 形式でスタイルを定義。</span></li>
+      <li><b>焼き込みと確認</b><span>ffmpeg で映像に字幕を焼き込み、フレームを書き出して見切れや欠けがないか確認。</span></li>
+    </ol>
+
+    <h3 class="sub-h">校正の例</h3>
+    <div class="card">
+      <p class="meta" style="margin-top:0">音声認識の誤りを文脈から直した主な箇所です。</p>
+      <table>
+        <tr><th>認識結果</th><td>フィニッグとマレーシア <span class="arrow">→</span> <b>フィリピンとマレーシア</b></td></tr>
+        <tr><th>認識結果</th><td>人国間関係 <span class="arrow">→</span> <b>二国間関係</b></td></tr>
+        <tr><th>認識結果</th><td>本部試合に基づく <span class="arrow">→</span> <b>法の支配に基づく</b></td></tr>
+        <tr><th>認識結果</th><td>日朝や独立首脳会議 <span class="arrow">→</span> <b>日・ASEAN特別首脳会議</b></td></tr>
+      </table>
+    </div>
+
+    <h3 class="sub-h">使用ツール</h3>
+    <div class="card">
+      <ul class="tools">
+        <li>Claude Code</li><li>ffmpeg</li><li>faster-whisper</li><li>ASS(Advanced SubStation Alpha)</li><li>Python</li>
+      </ul>
+      <p class="meta">スクリプトは文字起こし(transcribe.py)と、分割・ASS生成・焼き込み(build_subs.py)の2本です。</p>
+    </div>
+
+    <h3 class="sub-h">素材のクレジット</h3>
+    <div class="card">
+      <table>
+        <tr><th>素材</th><td>フィリピン共和国及びマレーシア訪問についての会見(令和5年11月3日)</td></tr>
+        <tr><th>出典</th><td>首相官邸 / <a href="https://commons.wikimedia.org/wiki/Category:Videos_of_Fumio_Kishida" target="_blank" rel="noopener">Wikimedia Commons</a></td></tr>
+        <tr><th>ライセンス</th><td><a href="https://creativecommons.org/licenses/by/3.0/deed.ja" target="_blank" rel="noopener">CC BY 3.0</a></td></tr>
+        <tr><th>改変内容</th><td>形式変換、字幕(日本語・英語)の追加。英訳は制作者による翻訳で、公式の英語版ではありません。</td></tr>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>※ 業務自動化の作品は、すべてダミーデータで作った見本です。実在の顧客への納品物ではありません。</p>
+    <p>※ 動画編集の素材は、首相官邸の公開動画(CC BY 3.0)です。編集内容は首相官邸の見解を示すものではなく、字幕の誤りは制作者の責任です。</p>
+    <p>※ 「想定」と書いた時間や削減効果の数字は、実測値ではなく、手作業の目安として置いた値です。</p>
+    <p>※ 自分用の内部ツールとして、クラウドワークス等の案件を一覧にまとめる収集ツール(Python)も作っています。</p>
+    <p>お仕事のご相談は、クラウドワークスのメッセージからお願いします。</p>
+  </div>
+</footer>
+
+<script>
+/* ===== 作品データ =====
+   video: YouTubeのURL。空にすると「動画準備中」と表示されます。
+   noVideo: trueにすると、動画がなくても「動画準備中」を出しません(動画を作らない作品用)。
+   demo : 公開デモのURL(あれば)。
+   group: a=受付・予約 / b=集計・経理 / c=社内ツール
+   pickup: ピックアップに載せる順番(数字が小さいほど上)。載せない作品は省略。 */
+const WORKS = [
+  {
+    id: "w4", group: "a", pickup: 1,
+    title: "美容室向け LINE予約システム(LINEミニアプリ型)",
+    problem: "電話予約は営業時間にしか受けられず、スタイリストごとの空き確認やリマインド連絡も手作業になる。",
+    what: [
+      "LINEの中で予約画面が開き、スタイリスト・メニュー・日時を選んで予約(空き・満席の表示つき)",
+      "「指名なし」なら、空いているスタイリストを自動で割り当て",
+      "予約・キャンセルの通知、前日・当日のリマインド、来店後のお礼を自動送信",
+      "二重予約を防ぐ確認"
+    ],
+    tools: ["LINE(LIFF)", "Googleスプレッドシート", "Google Apps Script", "Make", "JavaScript"],
+    badges: ["実機のLINEで確認", "自動テスト通過", "ダミーデータ"],
+    limit: "",
+    effect: "",
+    video: "https://youtu.be/H0jFVi8I0ew", demo: ""
+  },
+  {
+    id: "w7", group: "b", pickup: 2,
+    title: "請求・入金管理レポート(Webアプリ)",
+    problem: "請求書と入金の突き合わせ、遅延の把握、督促連絡を、Excelで手作業している。",
+    what: [
+      "請求書のCSVを取り込むと、入金済み・一部入金・未入金・遅延を自動判定",
+      "売上金・回収予定のダッシュボード、月次レポート、督促メールの下書き",
+      "銀行の入金明細との突き合わせ、請求書PDFの発行",
+      "CSVの誤りは「何行目のどの列か」を表示"
+    ],
+    tools: ["React", "TypeScript", "Vite", "Tailwind", "GitHub Pages"],
+    badges: ["公開デモあり", "自動テスト151件 通過", "ダミーデータ"],
+    limit: "データはブラウザ内のみで、再読み込みで消えます。",
+    effect: "",
+    video: "", noVideo: true, demo: "https://mianzelizi-maker.github.io/invoice-report/"
+  },
+  {
+    id: "w6", group: "c", pickup: 3,
+    title: "問い合わせ対応の自動化(Notion × Make × Chatwork)",
+    problem: "問い合わせが散らばり、部署への転送は手作業。期限切れの見落としや、週次レポートの手集計に時間がかかる。",
+    what: [
+      "Notionに問い合わせを登録して担当部署を選ぶと、その部署のChatworkへ自動通知",
+      "平日朝9時に期限超過の案件を検知して、担当部署とリーダーへ通知(案件がない日は送らない)",
+      "「完了」にするとリーダーへ完了報告、毎週月曜に先週の件数と平均対応時間を配信"
+    ],
+    tools: ["Notion", "Make", "Chatwork"],
+    badges: ["自動実行でChatworkへの到達を確認", "ダミーデータ"],
+    limit: "",
+    effect: "週次レポートの手集計(週1〜2時間・想定値)が、ほぼゼロになる想定です。",
+    video: "https://youtu.be/9Sxb5AKBzRc", demo: ""
+  },
+  {
+    id: "w3", group: "a",
+    title: "美容クリニック向け LINE予約の自動受付",
+    problem: "電話やLINEで予約を受け、空き枠を確認して返信する手間があり、二重予約の心配もある。",
+    what: [
+      "LINEで「メニュー → 日付 → 時間 → 確認」と進めるだけで予約が確定",
+      "確定処理は1か所にまとめ、同時に押されても二重予約にならないよう順番に処理",
+      "「いいえ」からの選び直しと、予約のキャンセルにも対応"
+    ],
+    tools: ["LINE公式アカウント", "Make", "Googleスプレッドシート", "Google Apps Script"],
+    badges: ["ダミーデータ"],
+    limit: "問診票フォームは設計中です。キャンセルは直近1件のみ対応しています。",
+    effect: "",
+    video: "https://youtu.be/cKcOU62QPtQ", demo: ""
+  },
+  {
+    id: "w5", group: "a",
+    title: "採用応募管理の自動化",
+    problem: "応募の受付、面接日程の調整、カレンダー登録、前日連絡、合否連絡を1件ずつ手作業しており、連絡漏れが心配。",
+    what: [
+      "応募フォームへの回答で、応募者と担当者にLINEで通知",
+      "担当者が表で「面接確定」にすると、Googleカレンダーに予定を作成し、応募者へLINEで案内(オンライン面接はMeetのURLつき。対面面接の文面にも切り替えられます)",
+      "前日リマインドも自動送信。面接の空き枠は14日分を自動作成",
+      "表の「状態」を変えるだけで、日程調整中の連絡から、内定・不合格の結果通知までを送れます"
+    ],
+    tools: ["Make(6シナリオ)", "Googleフォーム/スプレッドシート/カレンダー", "LINE", "Google Apps Script"],
+    badges: ["Make上で稼働中", "ダミーデータ"],
+    limit: "日程変更・キャンセルの自動対応は未対応です。",
+    effect: "",
+    video: "https://youtu.be/BiNn55FuH_E", demo: ""
+  },
+  {
+    id: "w1", group: "b",
+    title: "売上集計・在庫・問い合わせ分類の自動化(スプレッドシート)",
+    problem: "モールごとに列の並びが違う注文データを、毎回コピペして整え、売上集計や在庫確認、問い合わせの仕分けをしている。",
+    what: [
+      "メニューのボタン1回で、3つのモールの注文を1つの表に統合(二重登録は自動で除外)",
+      "売上の月別・モール別・商品別の集計とグラフ",
+      "在庫が発注ラインを割った商品の一覧と、推奨発注数",
+      "問い合わせをキーワードで分類して件数を集計"
+    ],
+    tools: ["Googleスプレッドシート", "Google Apps Script"],
+    badges: ["ダミーデータ"],
+    limit: "モールのAPIへの実接続と自動発注は対象外です。",
+    effect: "1回の更新作業が、手作業で約50分(想定値)から、約6〜9秒になります。",
+    video: "https://youtu.be/rC9-Pp9mCCQ", demo: ""
+  },
+  {
+    id: "w2", group: "b",
+    title: "勤怠管理・給与計算システム(スプレッドシート)",
+    problem: "出退勤の記録を集めて、残業や深夜の割増を手で計算し、給与明細を作るのが大変で、間違いも起きやすい。",
+    what: [
+      "スタッフがGoogleフォームから打刻すると、勤務時間と給与を自動計算",
+      "休憩の自動控除、深夜・残業の割増、日給制・夜勤・日またぎ勤務に対応",
+      "管理者用のダッシュボードと、毎月1日の給与明細PDFの自動作成(口座情報は明細に出さない)"
+    ],
+    tools: ["Googleスプレッドシート", "Googleフォーム", "Google Apps Script"],
+    badges: ["テストデータで動作確認", "ダミーデータ"],
+    limit: "",
+    effect: "",
+    video: "https://youtu.be/9wFQsarCPac", demo: ""
+  },
+  {
+    id: "w10", group: "b",
+    title: "請求書チェックツール(受け取った請求書の確認・支払管理)",
+    problem: "届いた請求書の金額・支払期限・確認状況を手作業で管理していて、確認漏れや期限の見落としが心配。",
+    what: [
+      "未確認・確認済み・支払予定・支払済みの件数と金額を、ダッシュボードとグラフで表示",
+      "支払予定の請求書を、期限の近い順に一覧表示",
+      "ステータスの更新と、請求月・取引先名・請求書番号での絞り込み、CSV出力",
+      "取引先マスタ(ふりがな検索、頭文字からの候補表示、重複登録の確認)"
+    ],
+    tools: ["HTML", "CSS", "JavaScript", "Codex", "Render"],
+    badges: ["公開デモあり", "ダミーデータ"],
+    limit: "データはブラウザ内のみに保存され、利用者間では共有されません。請求書ファイルの自動読み取りは対象外です。",
+    notes: ["会計システムとの連携は、このデモでは対象外ですが、CSV出力やAPIを使った連携は、ご相談に応じて対応を検討します。",
+            "デモの「環境設定」は、クライアント様の環境に応じて設定いたします。"],
+    effect: "",
+    video: "", noVideo: true, demo: "https://invoice-check-demo.onrender.com/"
+  },
+  {
+    id: "w8", group: "c",
+    title: "不動産 営業パイプライン管理ダッシュボード(Webアプリ)",
+    problem: "案件の状況が見えにくく、止まっている案件に気づきにくい。",
+    what: [
+      "問い合わせから決済までの8段階を、カンバン形式でドラッグして動かせる",
+      "14日以上動きのない案件を目立たせ、売上見込みや成約率などの指標とグラフを表示",
+      "拠点・担当・閲覧権限で表示を切り替え"
+    ],
+    tools: ["React", "TypeScript", "Vite", "Tailwind", "recharts"],
+    badges: ["公開デモあり", "ビルド確認済み", "ダミーデータ"],
+    limit: "データは再読み込みで初期状態に戻ります。",
+    effect: "",
+    video: "", noVideo: true, demo: "https://claude.ai/artifact/XW5Cs3pTeyL6jMMc6wc7XL"
+  },
+  {
+    id: "w9", group: "c",
+    title: "SNS運用の効率化ツール(AIで投稿文を作成)",
+    problem: "ブログ記事は書いたのに、X・Instagram向けの投稿文を考える時間がなく、投稿のタイミングにも迷う。",
+    what: [
+      "WordPressの記事を取り込み、AIがX用・Instagram用の投稿文と画像を作成",
+      "人が確認して承認してから、すぐに、または予約して投稿(AIの下書きを無確認で投稿しない設計)",
+      "カレンダー表示、おすすめ投稿時間帯、反応の分析"
+    ],
+    tools: ["Python", "FastAPI", "Claude API", "OpenAI画像生成API", "X API"],
+    badges: ["公開デモあり(閲覧専用)", "自動テスト35件 通過"],
+    limit: "Instagram投稿は模擬動作です。無料枠のため、デモの初回表示に1分以上かかることがあります。",
+    effect: "",
+    video: "", noVideo: true, demo: "https://sns-ai-manager.onrender.com/posts"
+  }
+];
+
+/* 発注者にとってのメリット(作品ごと)。数字は想定値のみ「想定」と明記 */
+const BENEFITS = {
+  w4: ["営業時間外・夜間でも、LINEから予約を受け付けられる(電話に出られない時間の取りこぼしを減らせます)",
+       "予約の電話対応・空き確認の手間が減り、施術に集中できる(1件約5分の対応として、月100件なら月約8時間分・想定値)",
+       "前日・当日のリマインドを自動送信し、うっかり忘れによる来店漏れの防止につながる",
+       "「指名なし」の割り当てと二重予約の確認を自動化し、調整ミスを防ぐ"],
+  w7: ["月次の入金突き合わせと、遅延の確認にかかる手作業を減らせる(月約6時間かかっている場合、確認作業が中心になる想定値)",
+       "未入金・遅延が一目で分かり、督促の抜け漏れを防げる",
+       "督促メールの下書きと請求書PDFの発行で、書類づくりの時間を減らせる"],
+  w10: ["請求書の確認状況・支払期限が一覧で分かり、確認漏れ・支払期限の見落としを防げる",
+        "支払予定が期限順に並び、月末の支払準備で請求書を探す手間を減らせる(社員20名規模で月約3時間かかっている場合、確認作業が中心になる想定値)",
+        "取引先をふりがなや頭文字で探せ、二重登録も防げる"],
+  w6: ["問い合わせが担当部署に自動で届き、転送の手間と伝達漏れがなくなる",
+       "期限超過の案件を毎朝自動で知らせ、対応の見落としを防げる",
+       "週次レポートの手集計が、ほぼゼロになる想定"],
+  w3: ["LINEから予約できるため、電話や返信の往復を減らせる(1件約3分の返信として、月100件なら月約5時間分・想定値)",
+       "予約確定を1か所で順番に処理し、二重予約の心配を減らせる",
+       "予約・キャンセルをお客様が自分で操作でき、受付担当の負担が軽くなる"],
+  w5: ["応募者への連絡漏れ・日程の重複を防げる(通知は自動送信)",
+       "面接確定の連絡、カレンダー登録、前日リマインドの手作業がなくなる(応募1件約20分として、月20件なら月約7時間分・想定値)",
+       "担当者は表の「状態」を変えるだけ。文面づくりの手間を減らせる"],
+  w1: ["モールごとのコピペ・整形作業が、ボタン1回で済む(約50分→約6〜9秒・想定値)",
+       "発注が必要な商品が一覧で分かり、在庫切れ・発注漏れを防げる",
+       "売上の集計・グラフが自動で更新され、報告資料づくりの時間を減らせる"],
+  w2: ["月末の給与計算と明細作成の手作業を減らせる(スタッフ10名で月約5時間かかっている場合、確認作業が中心になる想定値)",
+       "休憩控除・深夜・残業の割増を自動で計算し、計算ミスを防げる",
+       "給与明細PDFを毎月自動で作成し、配布の準備が不要になる"],
+  w8: ["止まっている案件に早く気づけ、対応の遅れや取りこぼしを防げる",
+       "売上見込み・成約率が自動で出て、会議前の集計準備を減らせる(週約1時間の集計がほぼ不要になる想定値)",
+       "拠点・担当別の状況を一目で把握できる"],
+  w9: ["投稿文を考える時間を減らせる(1本約20分の作成が確認中心になり、週5本なら週約1.5時間分・想定値)",
+       "人が確認・承認してから投稿するため、誤った投稿を防げる",
+       "おすすめ時間帯と分析で、投稿タイミングの迷いを減らせる"]
+};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function actions(w) {
+  const parts = [];
+  if (w.video) parts.push(`<a class="btn" href="${esc(w.video)}" target="_blank" rel="noopener">▶ 操作動画を見る</a>`);
+  else if (!w.noVideo) parts.push(`<span class="pending">動画準備中</span>`);
+  if (w.demo) parts.push(`<a class="btn ghost" href="${esc(w.demo)}" target="_blank" rel="noopener">公開デモを開く</a>`);
+  return `<div class="actions">${parts.join("")}</div>`;
+}
+
+function card(w, featured) {
+  const rank = featured ? `<div class="rank">PICK UP ${w.pickup}</div>` : "";
+  return `<article class="card${featured ? " featured" : ""}" id="${w.id}">
+    ${rank}
+    <h3>${esc(w.title)}</h3>
+    <p class="problem"><span class="lbl">こんな業務のお悩みに</span>${esc(w.problem)}</p>
+    ${BENEFITS[w.id] ? `<div class="benefit"><span class="lbl">発注者のメリット</span><ul>${BENEFITS[w.id].map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+    <div class="what-wrap"><span class="lbl">できること</span><ul class="what">${w.what.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <ul class="tools">${w.tools.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    <div class="badges">${w.badges.map(b => `<span class="badge">${esc(b)}</span>`).join("")}</div>
+    ${w.effect ? `<p class="effect">${esc(w.effect)}</p>` : ""}
+    ${w.limit ? `<p class="limit">制約: ${esc(w.limit)}</p>` : ""}
+    ${w.notes ? `<div class="callout"><span class="lbl">ご相談・カスタマイズについて</span><ul>${w.notes.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+    ${actions(w)}
+  </article>`;
+}
+
+// ピックアップ(番号順)
+document.getElementById("grid-pickup").innerHTML = WORKS
+  .filter(w => w.pickup).sort((a, b) => a.pickup - b.pickup)
+  .map(w => card(w, true)).join("");
+
+// 系統ごと(ピックアップ済みの作品は、リンクだけ置く)
+["a", "b", "c"].forEach(g => {
+  document.getElementById("grid-" + g).innerHTML = WORKS
+    .filter(w => w.group === g)
+    .map(w => w.pickup
+      ? `<div class="compact">「${esc(w.title)}」は、<a href="#${w.id}">ピックアップ</a>に掲載しています。</div>`
+      : card(w, false))
+    .join("");
+});
+
+// 動画編集: 日本語・英語の動画の切り替え
+const ytFrame = document.getElementById("yt");
+const vdesc = document.getElementById("vdesc");
+const vtabs = document.querySelectorAll(".vtabs button");
+vtabs.forEach(tab => tab.addEventListener("click", () => {
+  vtabs.forEach(t => t.setAttribute("aria-selected", t === tab));
+  ytFrame.src = "https://www.youtube-nocookie.com/embed/" + tab.dataset.yt;
+  vdesc.textContent = tab.dataset.desc;
+}));
+
+// 項目ごとにページを切り替える。URLの「#」の部分で、どの項目を開くか決める(戻るボタンも使える)
+const panels = [...document.querySelectorAll("section.tab-panel")];
+const tabLinks = [...document.querySelectorAll(".jump a[href^='#']")];
+
+function route(scroll) {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const target = id ? document.getElementById(id) : null;
+  const panel = (target && target.closest("section.tab-panel")) || panels[0];
+  panels.forEach(p => p.classList.toggle("active", p === panel));
+  tabLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + panel.id));
+  if (!scroll) return;
+  // 作品カードのリンク(例: #w4)なら、そのカードへ。項目名なら、その項目の先頭へ
+  (target && target !== panel ? target : document.querySelector("main")).scrollIntoView();
+}
+window.addEventListener("hashchange", () => route(true));
+route(!!location.hash);
+</script>
+</body>
+</html>
