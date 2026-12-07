@@ -139,7 +139,7 @@ footer p { margin: 4px 0; }
     <div class="eyebrow">WORKS / 業務自動化</div>
     <h1>予約対応・連絡・集計の手間を減らし、<br>本来の仕事に時間を使える状態をつくります</h1>
     <p class="lead">「電話に出られず予約を逃す」「毎月の集計や給与計算に時間を取られる」「連絡漏れが心配」。そんな日々の業務の負担を、業種を問わず、LINE・スプレッドシート・Makeなどで自動化して軽くします。<br>それぞれの作品に、<b>どんな業務が、どう楽になるか</b>を書いています。まずは「自己紹介」ページ下部の「こんな業務を改善できます」からご覧ください。作って終わりにせず、止まったときに原因を調べて直した記録も載せています。</p>
-    <p class="lead" style="font-size:13.5px">※ 業務自動化の作品は、すべてダミーデータで作った見本です。操作の流れは、動画で見られます。字幕編集(動画編集)の制作例も載せています。</p>
+    <p class="lead" style="font-size:13.5px">※ 業務自動化の作品は、すべてダミーデータで作った見本です。操作の流れは、動画で見られます。動画編集(字幕編集・空撮映像のナレーション動画・サービス紹介動画)の制作例も載せています。</p>
     <nav class="jump" aria-label="ページ内の移動">
       <a href="#profile">自己紹介</a>
       <a href="#pickup">ピックアップ</a>
@@ -147,7 +147,7 @@ footer p { margin: 4px 0; }
       <a href="#sec-b">集計・経理の自動化</a>
       <a href="#sec-c">社内ツール・業務改善</a>
       <a href="#case">トラブルシューティング事例</a>
-      <a href="#sec-d">動画編集(字幕編集)</a>
+      <a href="#sec-d">動画編集</a>
     </nav>
   </div>
 </header>
@@ -240,7 +240,9 @@ footer p { margin: 4px 0; }
   </section>
 
   <section id="sec-d" class="tab-panel">
-    <h2>D. 動画編集(字幕編集)</h2>
+    <h2>D. 動画編集</h2>
+    <p class="sec-note">動画編集の制作例を3本載せています。①字幕編集 ②空撮映像+ナレーション ③架空サービスの紹介動画。いずれも、台本・字幕・画面づくりに Claude Code を使っています。</p>
+    <h3 class="sub-h" style="margin-top:0">① 字幕編集(ニュース風テロップ)</h3>
     <p class="sec-note">文字起こし・校正・翻訳・字幕デザイン・焼き込みまでを、Claude Code とフリー素材だけで制作した例です。</p>
     <div class="card featured video">
       <div class="vtabs" role="tablist" aria-label="動画の切り替え">
@@ -294,13 +296,95 @@ footer p { margin: 4px 0; }
         <tr><th>改変内容</th><td>形式変換、字幕(日本語・英語)の追加。英訳は制作者による翻訳で、公式の英語版ではありません。</td></tr>
       </table>
     </div>
+
+    <h3 class="sub-h" id="video-aerial" style="margin-top:56px">② 空撮映像+ナレーション「日本の良さを、空から」</h3>
+    <p class="sec-note">フリー素材の空撮映像7本をもとに、台本・ナレーション・字幕・カット割り・音量調整までを制作した、約2分20秒の動画です。</p>
+    <div class="card featured video">
+      <iframe title="日本の良さを、空から" src="https://www.youtube-nocookie.com/embed/6DYCDh6jHlE" loading="lazy"
+              allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <p class="meta">YouTube で見る: <a href="https://youtu.be/6DYCDh6jHlE" target="_blank" rel="noopener">日本の良さを、空から</a></p>
+      <p class="meta">内容: 新潟・佐渡などの海、漁港、滝、古いお寺、草原、夏の花火を、落ち着いた語りと字幕で見せる構成(1280×720)。</p>
+    </div>
+
+    <h3 class="sub-h">制作工程</h3>
+    <ol class="steps">
+      <li><b>素材の選定とライセンス確認</b><span>Wikimedia Commons の空撮映像から、CC BY 3.0 の7本を選定。作者・出典・ライセンスを表に記録。元映像に焼き込まれた文字やロゴが字幕と重なる区間は、使う位置をずらして避けた。</span></li>
+      <li><b>台本とカット割り</b><span>13の場面に分け、映像の内容に合わせて1文ずつ作成。使い始めの位置は、素材を1秒ごとに書き出して決定。</span></li>
+      <li><b>ナレーション</b><span>音声合成(VOICEVOX)で読み上げ。誤読する語は、読み仮名を指定して修正。</span></li>
+      <li><b>組み立て</b><span>ffmpeg でカットを切り出し、クロスフェードでつなぎ、ナレーションを各場面に配置。</span></li>
+      <li><b>字幕・仕上げ</b><span>ASS 形式で字幕を焼き込み、音量を整える。タイトルは別デザインで制作。</span></li>
+      <li><b>確認</b><span>1秒ごとの画像で、字幕と元映像の文字の重なり・映像と字幕のずれを確認。音量と総尺も計測。</span></li>
+    </ol>
+
+    <h3 class="sub-h">使用ツール</h3>
+    <div class="card">
+      <ul class="tools">
+        <li>Claude Code</li><li>ffmpeg</li><li>VOICEVOX</li><li>ASS(Advanced SubStation Alpha)</li><li>Python</li>
+      </ul>
+    </div>
+
+    <h3 class="sub-h">素材のクレジット</h3>
+    <div class="card">
+      <table>
+        <tr><th>映像</th><td>
+          <a href="https://commons.wikimedia.org/wiki/File:Awashima_Island_in_Summer,_Japan_-_Aerial_Video.webm" target="_blank" rel="noopener">Awashima Island in Summer, Japan - Aerial Video</a> / (株)WIN-plus<br>
+          <a href="https://commons.wikimedia.org/wiki/File:Goishi_Beach_and_Neya_Fishing_Port,_Murakami,_Niigata,_Japan_-_Aerial_Video.webm" target="_blank" rel="noopener">Goishi Beach and Neya Fishing Port, Murakami, Niigata, Japan - Aerial Video</a> / (株)WIN-plus<br>
+          <a href="https://commons.wikimedia.org/wiki/File:Ozare_Falls,_Sado_Island,_Japan.webm" target="_blank" rel="noopener">Ozare Falls, Sado Island, Japan</a> / (株)WIN-plus<br>
+          <a href="https://commons.wikimedia.org/wiki/File:Seisui-ji_Temple,_Sado,_Niigata_Prefecture,_Japan_-_Drone_video.webm" target="_blank" rel="noopener">Seisui-ji Temple, Sado, Niigata Prefecture, Japan - Drone video</a> / (株)WIN-plus<br>
+          <a href="https://commons.wikimedia.org/wiki/File:Grazing_Cattle_in_Sado_Island,_Japan_-_Aerial_Video.webm" target="_blank" rel="noopener">Grazing Cattle in Sado Island, Japan - Aerial Video</a> / (株)WIN-plus<br>
+          <a href="https://commons.wikimedia.org/wiki/File:Yajima_and_Kyojima,_Sado_Island_-_Aerial_Video.webm" target="_blank" rel="noopener">Yajima and Kyojima, Sado Island - Aerial Video</a> / (株)WIN-plus<br>
+          <a href="https://commons.wikimedia.org/wiki/File:Kurosaki_Festival_Fireworks_-_Aerial_Video.webm" target="_blank" rel="noopener">Kurosaki Festival Fireworks - Aerial Video</a> / PLAGE-TV</td></tr>
+        <tr><th>ライセンス</th><td><a href="https://creativecommons.org/licenses/by/3.0/deed.ja" target="_blank" rel="noopener">CC BY 3.0</a>(Wikimedia Commons)</td></tr>
+        <tr><th>改変内容</th><td>切り出し、つなぎ合わせ、字幕と音声の追加、一部の映像内ロゴの除去</td></tr>
+        <tr><th>音声</th><td>VOICEVOX:後鬼(音声を加工しています)</td></tr>
+        <tr><th>注記</th><td>映像の作者が、この動画の内容を推薦・保証するものではありません。台本・字幕・カット割りは、AIを使って制作しました。</td></tr>
+      </table>
+    </div>
+
+    <h3 class="sub-h" id="video-kotodzuke" style="margin-top:56px">③ 架空のサービス紹介動画「コトズケ」</h3>
+    <p class="sec-note">ポートフォリオ用に考えた架空の業務自動化・通知サービス「コトズケ」の紹介動画(約1分46秒)です。画面はすべてHTMLのアニメーションで作り、動画にしています。</p>
+    <div class="card featured video">
+      <iframe title="コトズケ(架空のサービス紹介)" src="https://www.youtube-nocookie.com/embed/lg7byUt_N98" loading="lazy"
+              allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <p class="meta">YouTube で見る: <a href="https://youtu.be/lg7byUt_N98" target="_blank" rel="noopener">コトズケ(架空のサービス紹介)</a></p>
+      <p class="meta">内容: 問い合わせや注文の見落とし・転記の手間といった困りごとから、サービスの3つの特徴(すぐ届く/自動でまとまる/先に知らせる)、設定の簡単さ、導入前後の比較までを紹介(1280×720)。</p>
+    </div>
+
+    <h3 class="sub-h">制作工程</h3>
+    <ol class="steps">
+      <li><b>企画と台本</b><span>架空のサービスの名前・対象・特徴3つを決め、12の場面の台本を作成。</span></li>
+      <li><b>画面デザイン</b><span>通知カード、チャット画面、表計算、カレンダー、設定画面などを、HTML・CSS・JavaScript のアニメーションで制作。色や小鳥のロゴ・アイコンは、ブランドに合わせて統一。</span></li>
+      <li><b>ナレーション</b><span>音声合成(VOICEVOX)で読み上げ。語のアクセントや、続けて読む箇所を調整して自然に。</span></li>
+      <li><b>動画化</b><span>ブラウザでアニメーションを1コマずつ画像にし、ffmpeg で動画に。ナレーションの長さに合わせて各場面の尺を自動で決定。</span></li>
+      <li><b>字幕・仕上げ</b><span>字幕を焼き込み、音量を整える。</span></li>
+      <li><b>確認</b><span>全場面を画像で確認し、文字のはみ出し・字幕との重なりを修正。</span></li>
+    </ol>
+
+    <h3 class="sub-h">使用ツール</h3>
+    <div class="card">
+      <ul class="tools">
+        <li>Claude Code</li><li>HTML / CSS / JavaScript</li><li>Playwright(Chrome)</li><li>ffmpeg</li><li>VOICEVOX</li><li>ChatGPT(ロゴ・アイコン)</li><li>Python</li>
+      </ul>
+    </div>
+
+    <h3 class="sub-h">表記</h3>
+    <div class="card">
+      <table>
+        <tr><th>サービス</th><td>「コトズケ」は架空のサービスです(ポートフォリオ用の制作物)。実在の企業・サービスとは関係ありません。画面の氏名・メールアドレス・数字は、すべて架空です。</td></tr>
+        <tr><th>ロゴ・アイコン</th><td>ChatGPTで作成</td></tr>
+        <tr><th>素材</th><td>画面はすべて自作で、第三者の映像・画像は使っていません。</td></tr>
+        <tr><th>音声</th><td>VOICEVOX:青山龍星</td></tr>
+        <tr><th>制作</th><td>画面・台本・字幕は、AIを使って制作しました。</td></tr>
+      </table>
+    </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
     <p>※ 業務自動化の作品は、すべてダミーデータで作った見本です。実在の顧客への納品物ではありません。</p>
-    <p>※ 動画編集の素材は、首相官邸の公開動画(CC BY 3.0)です。編集内容は首相官邸の見解を示すものではなく、字幕の誤りは制作者の責任です。</p>
+    <p>※ 動画編集の素材: ①は首相官邸の公開動画(CC BY 3.0)で、編集内容は首相官邸の見解を示すものではなく、字幕の誤りは制作者の責任です。②は Wikimedia Commons の空撮映像(CC BY 3.0)で、出典は本文のクレジットに記載しています。</p>
+    <p>※ 「コトズケ」は、ポートフォリオ用の架空のサービスです。動画の音声は、VOICEVOX(後鬼・青山龍星)を使っています。</p>
     <p>※ 「想定」と書いた時間や削減効果の数字は、実測値ではなく、手作業の目安として置いた値です。</p>
     <p>※ 自分用の内部ツールとして、クラウドワークス等の案件を一覧にまとめる収集ツール(Python)も作っています。</p>
   </div>
